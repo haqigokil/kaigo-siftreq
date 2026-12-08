@@ -3,8 +3,8 @@
 #typeButtons [data-code="U"],#calendar .code-U{--request-bg:#fff7e9;--request-border:#efd4a5;--request-accent:#efb54d;--request-ink:#62480f;--button-idle:#F5E6BD;--button-active:#EFB54D}
 #typeButtons [data-code="F"],#calendar .code-F{--request-bg:#eef6ff;--request-border:#c7daf1;--request-accent:#5b98d2;--request-ink:#234569;--button-idle:#D3E3F1;--button-active:#5B98D2}
 #typeButtons [data-code="S"],#calendar .code-S{--request-bg:#fff1f7;--request-border:#ecc5d8;--request-accent:#d3709f;--request-ink:#69384e;--button-idle:#F0D8E3;--button-active:#D3709F}
-#calendar .day:is(.code-Y,.code-U,.code-F,.code-S){background:var(--request-bg);border-color:var(--request-border)}
-#calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .code{background:var(--request-accent)}
+#calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K){background:var(--request-bg);border-color:var(--request-border)}
+#calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K) .code{background:var(--request-accent)}
 #typeButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;flex:1;max-width:560px}
 #typeButtons:has(.type-btn[data-code="S"]){grid-template-columns:repeat(4,minmax(0,1fr))}
 #typeButtons .type-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:58px;padding:12px 10px;border:0;border-radius:13px;background:var(--button-idle);color:var(--request-ink);font-size:16px;font-weight:700;line-height:1.3;box-shadow:none;transform:none;outline:none}

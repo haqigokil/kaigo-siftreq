@@ -52,9 +52,9 @@
   body.staff-page #requestArea #calendar .calendar .day.empty{aspect-ratio:1/1.3}
   body.staff-page #requestArea #calendar .calendar .day .num{top:48%;font-size:17px}
   body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:2px;top:2px;font-size:8.5px;line-height:12px;padding:0 3px;border-radius:7px;background:rgba(233,123,45,.14);color:#b65a17;font-weight:700}
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 4px 10px color-mix(in srgb,var(--request-accent) 40%,transparent)}
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .num{color:#fff}
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .count{background:rgba(255,255,255,.28);color:#fff}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 4px 10px color-mix(in srgb,var(--request-accent) 40%,transparent)}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K) .num{color:#fff}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K) .count{background:rgba(255,255,255,.28);color:#fff}
   body.staff-page #requestArea #calendar .day .code{left:50%;right:auto;bottom:3px;transform:translateX(-50%);width:auto;height:auto;min-width:0;padding:0 5px;background:rgba(255,255,255,.95)!important;color:var(--request-accent);font-size:10px;line-height:15px;border-radius:6px;font-weight:800}
   body.staff-page #requestArea .legend{margin-top:14px;font-size:12px}
 
@@ -103,10 +103,10 @@
   body.staff-page #requestArea .stats-row #requestCount{font-size:28px;color:#e97b2d}
 
   /* 選択中の日付は色で塗りつぶす（スマホ版と同じ） */
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 5px 12px color-mix(in srgb,var(--request-accent) 38%,transparent)}
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .num{color:#fff}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 5px 12px color-mix(in srgb,var(--request-accent) 38%,transparent)}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K) .num{color:#fff}
   body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:5px;top:5px;font-size:10px;line-height:15px;padding:0 5px;border-radius:8px;background:rgba(233,123,45,.14);color:#b65a17;font-weight:700}
-  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .count{background:rgba(255,255,255,.28);color:#fff}
+  body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S,.code-K) .count{background:rgba(255,255,255,.28);color:#fff}
   body.staff-page #requestArea #calendar .day .code{left:50%;right:auto;bottom:6px;transform:translateX(-50%);width:auto;height:auto;padding:0 7px;background:rgba(255,255,255,.95)!important;color:var(--request-accent);font-size:11px;line-height:17px;border-radius:7px;font-weight:800}
   body.staff-page #requestArea #calendar .calendar .day{min-height:0;aspect-ratio:1/.86;padding:0;border-radius:14px;border-width:1px}
   body.staff-page #requestArea #calendar .calendar .day .num{top:44%;font-size:20px}
@@ -141,4 +141,12 @@
   body.staff-page #requestArea #calendar{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
   body.staff-page #requestArea #calendar .month-block{margin:0!important}
   body.staff-page #requestArea .calendar-card .legend{margin-top:16px}
+}
+
+/* Phones: request-type buttons stack the icon above the label inside the same button (2026-12-09). */
+@media (max-width:599px){
+  body.staff-page #requestArea #typeButtons{gap:8px}
+  body.staff-page #requestArea #typeButtons .type-btn{flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:10px 4px 9px;min-height:76px}
+  body.staff-page #requestArea #typeButtons .type-btn .tic{width:32px;height:32px;font-size:16px;border-radius:10px;margin:0}
+  body.staff-page #requestArea #typeButtons .type-btn .type-label{font-size:12.5px;line-height:1.2;white-space:nowrap}
 }

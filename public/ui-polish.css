@@ -6,7 +6,9 @@
   .admin-page #adminNav .side-nav-item{width:100%;justify-content:center;white-space:nowrap;padding:10px 6px;font-size:13px;min-height:46px}
 }
 
-/* 2. Period dropdown: keep text readable on phones. */
+/* 2. Period dropdown: custom arrow moved a little in from the right edge; keep text readable on phones. */
+.admin-page select.period-select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238b7465' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 22px center;background-size:12px 8px;padding-right:48px}
+@media(max-width:1000px){.admin-page select.period-select{background-position:right 18px center}}
 @media(max-width:1000px){.admin-page select.period-select{font-size:13px;padding:0 34px 0 12px;text-overflow:ellipsis}}
 
 /* 3. Staff management: picker above the form, clear edit/new state. */
@@ -133,3 +135,20 @@ input[type="checkbox"]:not([role="switch"]):disabled{opacity:.5;cursor:not-allow
   .staff-mgr .sm-actions .btn{width:100%}
   .staff-mgr .sm-danger{flex-direction:column;align-items:stretch}
 }
+
+.staff-mgr .sm-pin-reset{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}.staff-mgr .sm-pin-reset input{width:16px;height:16px;margin:0;accent-color:#ed7927}.staff-mgr .sm-pin-reset label{cursor:pointer}
+
+/* 研修 (code K, CSV "K"): violet, added 2026-12-09. */
+#typeButtons [data-code="K"],#calendar .code-K{--request-bg:#f3f1fd;--request-border:#d6d0f3;--request-accent:#8b7fd6;--request-ink:#3b3375;--button-idle:#E1DCF6;--button-active:#8B7FD6}
+#requestArea .type-btn[data-code="K"]{--acc:#8b7fd6;--acc2:#a99ee6;--idle:#e9e5fa;--ink:#3b3375}
+#requestArea #calendar .day.code-K{background:#f3f1fd;border-color:#d6d0f3;box-shadow:inset 0 0 0 2px #8b7fd6}
+#requestArea #calendar .code-K .code{background:#8b7fd6}
+.request-pill[data-code="K"],#requestArea .request-pill[data-code="K"]{background:#f3f1fd;border-color:#d6d0f3;color:#5a4fa8}
+.cell-K{background:#f1eefc;color:#5a4fa8;font-weight:900}
+.staff-mgr [data-code="K"]{--c-bg:#f3f1fd;--c-line:#d6d0f3;--c-acc:#8b7fd6;--c-ink:#3b3375}
+.staff-mgr .sm-codes{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.staff-mgr .sm-codes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.history-pill.pill-K{background:#a99ee6;color:#2e2656}
+#requestArea .day.sel-K{background:#f3f1fd;box-shadow:inset 0 0 0 2.5px #8b7fd6}
+#requestArea .day.sel-K .code{background:#8b7fd6}
+.staff-page .type-btn[data-code="K"]{background:#e9e5fa}

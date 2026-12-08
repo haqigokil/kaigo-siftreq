@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#e97b2d">
   <title>kaigo-siftreq | 勤務希望申請</title>
-  <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css">
+  <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css?v=20261209-kaigo-sync"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css?v=20261209-kenshu">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261207-staff-redesign"><link rel="stylesheet" href="/staff-mobile.css?v=20261208-stats-center-hp"><link rel="stylesheet" href="/admin-polish.css?v=20261208-admin-mobile"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261209-kenshu"><link rel="stylesheet" href="/staff-mobile.css?v=20261209-type-stack"><link rel="stylesheet" href="/admin-polish.css?v=20261209-kpi-even"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -38,12 +38,17 @@
         <select id="memberName" name="memberName" disabled></select>
       </div>
       <div class="form-group pin-group">
-        <label for="staffPin">PIN</label>
+        <label for="staffPin" id="staffPinLabel">PIN</label>
         <div class="pin-wrapper">
           <input type="password" id="staffPin" name="staffPin" inputmode="numeric" placeholder="PIN（4〜6桁）" autocomplete="current-password" required>
           <button type="button" id="togglePin" aria-label="PINを表示" aria-pressed="false" class="toggle-pin"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
+      <div class="form-group pin-group hidden" id="pinConfirmGroup">
+        <label for="staffPin2">PIN（確認のためもう一度）</label>
+        <div class="pin-wrapper">
+          <input type="password" id="staffPin2" name="staffPin2" inputmode="numeric" placeholder="同じPINをもう一度" autocomplete="new-password">
+        </div>
       <button type="submit" id="loginBtn" class="login-btn" disabled>ログイン</button>
       <p id="loginMsg" role="status" aria-live="polite"></p>
     </form>
@@ -159,7 +164,7 @@
       <div class="sm-section">
         <div class="sm-section-title">ログイン</div>
         <div class="sm-grid">
-          <label class="sm-field sm-field-wide">新しいPIN<input id="memberEditPin" type="password" placeholder="変更時のみ入力（4桁以上）" inputmode="numeric" autocomplete="new-password"><span class="sm-hint">空欄のままならPINは変更しません。</span></label>
+          <label class="sm-field sm-field-wide">新しいPIN<input id="memberEditPin" type="password" placeholder="変更時のみ入力（4桁以上）" inputmode="numeric" autocomplete="new-password"><span class="sm-hint">空欄のままならPINは変更しません。新規スタッフを空欄で登録すると、初回ログイン時に本人がPINを決めます。</span><span class="sm-pin-reset"><input id="memberEditResetPin" type="checkbox"> <label for="memberEditResetPin">PINをリセット（次回ログイン時に本人が再設定）</label></span><span id="memberPinState" class="sm-hint"></span></label>
           <div class="sm-field">ログイン状態
             <label class="request-switch sm-active-switch"><input id="memberEditActive" type="checkbox" role="switch" checked aria-label="有効（ログイン可）"><span class="switch-track"></span><span id="memberActiveLabel" class="switch-status">有効</span></label>
             <span class="sm-hint">無効にするとログイン・名前の選択・CSV出力の対象外になります。データは残ります。</span>
@@ -173,6 +178,7 @@
           <label class="sm-code" data-code="U"><input type="checkbox" class="member-code" value="U" checked><span class="sm-code-icon">有</span><span>有休</span></label>
           <label class="sm-code" data-code="F"><input type="checkbox" class="member-code" value="F" checked><span class="sm-code-icon">日</span><span>日勤</span></label>
           <label class="sm-code" data-code="S"><input type="checkbox" class="member-code" value="S"><span class="sm-code-icon">半</span><span>半日</span></label>
+          <label class="sm-code" data-code="K"><input type="checkbox" class="member-code" value="K"><span class="sm-code-icon">研</span><span>研修</span></label>
         </div>
         <span class="sm-hint">すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</span>
       </div>
@@ -205,9 +211,9 @@
 </section>
   <dialog id="memberDeleteDialog" aria-labelledby="memberDeleteTitle"><h2 id="memberDeleteTitle">スタッフを削除しますか？</h2><p><strong id="memberDeleteName"></strong> さんのプロフィール・PIN・すべての月の希望が完全に削除されます。この操作は元に戻せません。</p><label>確認のため、名前を入力してください<input id="memberDeleteConfirm" autocomplete="off"></label><div id="memberDeleteMsg" class="message"></div><div class="action-row"><button id="memberDeleteOk" type="button" class="btn danger" disabled>削除する</button> <button id="memberDeleteCancel" type="button" class="btn ghost">戻る</button></div></dialog>
 <dialog id="saveDialog"><h2>この内容で保存しますか？</h2><p id="confirmSummary"></p><p>選択を解除した日付は、保存済みの希望からも削除されます。</p><button id="confirmSave" class="btn primary">この内容で保存</button> <button id="cancelSave" class="btn ghost">戻る</button></dialog>
-  <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261207-staff-mobile" defer></script>
-<script src="/dashboard-data.js?v=20261107-history-ranking" defer></script>
-<script src="/admin.js?v=20261207-staff-redesign" defer></script>
+  <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261209-kenshu" defer></script>
+<script src="/dashboard-data.js?v=20261209-kenshu" defer></script>
+<script src="/admin.js?v=20261209-kenshu" defer></script>
 <script src="/jp-picker.js" defer></script>
 </body>
 </html>

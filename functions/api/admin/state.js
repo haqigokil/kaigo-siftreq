@@ -8,7 +8,7 @@ async function handleRequest({ request, env }) {
   const month = validMonth(body.month) ? body.month : settings.requestMonth;
   const [periodStart, periodEnd] = requestPeriodBounds(month);
   const members = await env.DB.prepare(
-    "SELECT id, name, active, sort_order, created_at, updated_at FROM members ORDER BY sort_order ASC, name ASC"
+    "SELECT id, name, active, sort_order, created_at, updated_at, (pin_hash <> '') AS pin_set FROM members ORDER BY sort_order ASC, name ASC"
   ).all();
   const requests = await env.DB.prepare(
     `SELECT r.request_date, r.shift_code, m.name
@@ -19,7 +19,7 @@ async function handleRequest({ request, env }) {
 
   const codeRows=await env.DB.prepare("SELECT key,value FROM settings WHERE key LIKE 'member_codes:%'").all();
   const codeMap=new Map((codeRows.results||[]).map(row=>[row.key,row.value]));
-  const memberList=(members.results||[]).map(m=>{let codes=defaultMemberCodes(m.name);try{const v=JSON.parse(codeMap.get(`member_codes:${m.id}`)||"null");if(Array.isArray(v))codes=v.filter(c=>["Y","U","F","S"].includes(c));}catch{}return {...m,allowedCodes:codes};});
+  const memberList=(members.results||[]).map(m=>{let codes=defaultMemberCodes(m.name);try{const v=JSON.parse(codeMap.get(`member_codes:${m.id}`)||"null");if(Array.isArray(v))codes=v.filter(c=>["Y","U","F","S","K"].includes(c));}catch{}return {...m,allowedCodes:codes};});
   const historyRows = await env.DB.prepare(
     `SELECT id, actor, detail, created_at FROM audit_log
      WHERE action = 'staff_save' AND json_valid(detail)

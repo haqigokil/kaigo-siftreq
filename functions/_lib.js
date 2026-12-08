@@ -153,7 +153,7 @@ export async function getPublicSettings(env) {
     deadline: s.deadline || "",
     requestsOpen: s.requests_open !== "0",
     maxYRequests: Number(s.max_y_requests || 0),
-    allowedCodes: String(s.allowed_codes || "Y,U,F,S").split(",").map(x => x.trim().toUpperCase()).filter(Boolean)
+    allowedCodes: String(s.allowed_codes || "Y,U,F,S,K").split(",").map(x => x.trim().toUpperCase()).filter(Boolean)
   };
 }
 
@@ -227,6 +227,6 @@ export function defaultMemberCodes(name){return ["Y","U","F",...(["及川","増�
 export async function getMemberCodes(env,member){
  const raw=await getSetting(env,`member_codes:${member.id}`,"");
  if(!raw)return defaultMemberCodes(member.name);
- try{const codes=JSON.parse(raw);if(Array.isArray(codes))return codes.filter(c=>["Y","U","F","S"].includes(c));}catch{}
+ try{const codes=JSON.parse(raw);if(Array.isArray(codes))return codes.filter(c=>["Y","U","F","S","K"].includes(c));}catch{}
  return defaultMemberCodes(member.name);
 }

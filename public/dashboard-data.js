@@ -2,7 +2,7 @@
 (function(root){
   function summarize(members, requests){
     const active = new Set(members.filter(m=>Number(m.active)===1).map(m=>m.name));
-    const byCode={Y:0,U:0,F:0,S:0}, submitted=new Set(), dates=new Map();
+    const byCode={Y:0,U:0,F:0,S:0,K:0}, submitted=new Set(), dates=new Map();
     let total=0, other=0;
     for(const r of requests){
       if(!active.has(r.name))continue;

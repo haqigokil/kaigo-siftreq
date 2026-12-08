@@ -1,7 +1,8 @@
 const $ = s => document.querySelector(s);
 const loginHelpHTML=$("#staffHelp").innerHTML;
 let savedSnapshot="", saving=false;
-const labels={Y:"休み",U:"有休",F:"日勤",S:"半日"};
+let pinSetupNames=new Set();
+const labels={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};
 const snapshot=()=>JSON.stringify([...state.requests].sort());
 const state = { name:"", token:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, requests:new Map() };
 
@@ -35,7 +36,7 @@ async function api(path, payload) {
 
   if (!res.ok || !data || data.ok === false) {
     const err = new Error(data?.detail ? `${data.error || "サーバーエラー"}：${data.detail}` : (data?.error || `HTTP ${res.status}`));
-    err.status = res.status; err.sessionExpired = Boolean(data?.sessionExpired);
+    err.status = res.status; err.sessionExpired = Boolean(data?.sessionExpired); err.data = data;
     throw err;
   }
   return data;
@@ -49,6 +50,7 @@ async function loadMembers(){
   try{
     const data=await api("/api/bootstrap",{});
     state.settings=data.settings;
+    pinSetupNames=new Set(data.pinSetup||[]);
     state.month=data.settings.requestMonth;
 
     const select=$("#memberName");
@@ -117,6 +119,14 @@ async function login(){
     }
     sessionStorage.removeItem("kaigo_admin_pin");
     window.adminPortal.close();
+    if(pinSetupNames.has(name)){
+      const pin2=$("#staffPin2").value.trim();
+      if(!/^\d{4,6}$/.test(pin)){ msg($("#loginMsg"),"PINは4〜6桁の数字で入力してください。"); return; }
+      if(pin!==pin2){ msg($("#loginMsg"),"確認用PINが一致しません。"); return; }
+      try{ await api("/api/staff/set-pin",{name,pin}); }
+      catch(e){ if(e.data?.pinAlreadySet){ pinSetupNames.delete(name); updatePinSetupMode(); } throw e; }
+      pinSetupNames.delete(name);
+    }
     const data=await api("/api/staff/load",{name,pin,month:state.month});
     enterStaffArea(data);
   }catch(e){ msg($("#loginMsg"),e.message); }finally{loginPending=false;$("#loginBtn").disabled=false;}
@@ -125,7 +135,7 @@ async function login(){
 function renderTypes(){
   const holder=$("#typeButtons");
   holder.innerHTML="";
-  const labels={Y:"休み",U:"有休",F:"日勤",S:"半日"};
+  const labels={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};
   const codes=state.allowedCodes; holder.style.gridTemplateColumns=`repeat(${Math.max(1,codes.length)},minmax(0,1fr))`;
 
   if(!codes.includes(state.selectedCode)) state.selectedCode=codes[0]||"";
@@ -135,7 +145,7 @@ function renderTypes(){
     b.className=`type-btn ${code===state.selectedCode?"active":""}`;
     b.dataset.code=code;
     b.type="button";
-    b.innerHTML='<span class="tic" aria-hidden="true"></span><span class="type-label"></span>'; b.querySelector('.tic').textContent=({Y:'休',U:'有',F:'日',S:'半'})[code];
+    b.innerHTML='<span class="tic" aria-hidden="true"></span><span class="type-label"></span>'; b.querySelector('.tic').textContent=({Y:'休',U:'有',F:'日',S:'半',K:'研'})[code];
     b.querySelector(".type-label").textContent=labels[code];
     b.setAttribute("aria-pressed",String(code===state.selectedCode));
     b.setAttribute("aria-label", labels[code]);
@@ -156,7 +166,7 @@ function renderCalendar(){
    const d=Number(ds.slice(8)),dow=new Date(y,m-1,d).getDay(),code=state.requests.get(ds)||'',n=Number(state.leaveCounts[ds]||0);
    const el=document.createElement('button');el.type='button';el.className=`day ${dow===0?'sun':dow===6?'sat':''} ${code?'code-'+code:''}`;el.dataset.date=ds;
    const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n>0?n+'人':'';el.append(num,badge);
-   if(code){const c=document.createElement('span');c.className='code';c.textContent=({Y:'休',U:'有',F:'日',S:'半'})[code]||code;el.append(c);}
+   if(code){const c=document.createElement('span');c.className='code';c.textContent=({Y:'休',U:'有',F:'日',S:'半',K:'研'})[code]||code;el.append(c);}
    const bg=['#fff','#fff7ea','#ffedcf','#ffdfae','#ffcf8b','#ffb877'][Math.min(5,Math.max(0,n))];if(!code)el.style.backgroundColor=bg;
    el.setAttribute('aria-label',`${m}月${d}日、${labels[code]||'未選択'}、保存済み休暇${n}人`);el.setAttribute('aria-pressed',String(Boolean(code)));el.disabled=!isOpen()||saving;
    el.onclick=()=>{if(state.requests.get(ds)===state.selectedCode||(state.requests.has(ds)&&!state.allowedCodes.includes(state.requests.get(ds))))state.requests.delete(ds);else if(state.selectedCode)state.requests.set(ds,state.selectedCode);renderCalendar();renderSummary();root.querySelector(`[data-date="${ds}"]`)?.focus({preventScroll:true});};cal.append(el);
@@ -174,7 +184,7 @@ function renderSummary(){
   $("#dirtyStatus").textContent=snapshot()!==savedSnapshot?"未保存の変更があります":"";
   list.innerHTML=""; list.className=`request-list ${items.length?"":"empty"}`;
   if(!items.length){list.textContent="まだ選択されていません。";return}
-  const labelMap={Y:"休み",U:"有休",F:"日勤",S:"半日"};for(const [d,c] of items){const p=document.createElement("span");p.className="request-pill";p.dataset.code=c;p.textContent=`${formatJPDate(d)} · ${labelMap[c]||c}`;list.appendChild(p)}
+  const labelMap={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};for(const [d,c] of items){const p=document.createElement("span");p.className="request-pill";p.dataset.code=c;p.textContent=`${formatJPDate(d)} · ${labelMap[c]||c}`;list.appendChild(p)}
 }
 function renderAll(){
   $("#staffHeading").textContent=state.name; $("#staffAvatar").textContent=Array.from(state.name)[0]||"";
@@ -211,12 +221,24 @@ window.addEventListener("beforeunload",e=>{if(state.name&&snapshot()!==savedSnap
 window.addEventListener("DOMContentLoaded",async()=>{await loadMembers();await restoreSession();});
 
 $("#togglePin").addEventListener("click",()=>{const input=$("#staffPin"),visible=input.type==="password";input.type=visible?"text":"password";$("#togglePin").setAttribute("aria-label",visible?"PINを隠す":"PINを表示");$("#togglePin").setAttribute("aria-pressed",String(visible));});
+function updatePinSetupMode(){
+  const setup=pinSetupNames.has($("#memberName").value);
+  $("#pinConfirmGroup").classList.toggle("hidden",!setup);
+  $("#staffPin2").required=setup;
+  $("#staffPinLabel").textContent=setup?"新しいPIN（4〜6桁の数字）":"PIN";
+  $("#staffPin").setAttribute("autocomplete",setup?"new-password":"current-password");
+  $("#loginBtn").textContent=setup?"PINを設定してログイン":"ログイン";
+  return setup;
+}
 function resetLoginInput(){
+  $("#staffPin2").value="";
+  const setup=updatePinSetupMode();
+  if(setup){ msg($("#loginMsg"),"初めてのログインです。ご自身で使うPINを決めて、2回入力してください。",true); }
   $("#staffPin").value="";
   $("#staffPin").type="password";
   $("#togglePin").setAttribute("aria-label","PINを表示");
   $("#togglePin").setAttribute("aria-pressed","false");
-  msg($("#loginMsg"),"");
+  if(!pinSetupNames.has($("#memberName").value)) msg($("#loginMsg"),"");
 }
 $("#memberName").addEventListener("change",resetLoginInput);
 $("#logoutBtn").addEventListener("click",()=>{if(!state.name)resetLoginInput();});

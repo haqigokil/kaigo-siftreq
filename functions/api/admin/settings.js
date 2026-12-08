@@ -19,8 +19,8 @@ export async function onRequestPost({ request, env }) {
   const month = String(body.requestMonth || "");
   const deadline = String(body.deadline || "");
   const maxY = Number(body.maxYRequests ?? 0);
-  const allowedCodes = ["Y","U","F","S"];
-  const validCodes = allowedCodes.filter(x => ["Y","U","F","S"].includes(x));
+  const allowedCodes = ["Y","U","F","S","K"];
+  const validCodes = allowedCodes.filter(x => ["Y","U","F","S","K"].includes(x));
 
   if (!validMonth(month)) return json({ ok: false, error: "対象月が正しくありません。" }, 400);
   if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return json({ ok: false, error: "締切日が正しくありません。" }, 400);

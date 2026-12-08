@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!(await requireAdmin(env, body))) return json({ ok: false, error: ADMIN_SESSION_ERROR }, 401);
 
-  if(body.allowedCodes !== undefined && (!Array.isArray(body.allowedCodes)||body.allowedCodes.some(c=>!["Y","U","F","S"].includes(c)))) return json({ok:false,error:"希望種別が正しくありません。"},400);
+  if(body.allowedCodes !== undefined && (!Array.isArray(body.allowedCodes)||body.allowedCodes.some(c=>!["Y","U","F","S","K"].includes(c)))) return json({ok:false,error:"希望種別が正しくありません。"},400);
   const name = String(body.name || "").trim();
   const pin = String(body.pin || "").trim();
   const active = body.active === false ? 0 : 1;
@@ -12,7 +12,8 @@ export async function onRequestPost({ request, env }) {
   if (!name) return json({ ok: false, error: "名前を入力してください。" }, 400);
 
   const existing = await env.DB.prepare("SELECT id, pin_hash FROM members WHERE name = ?").bind(name).first();
-  if (!existing && pin.length < 4) return json({ ok: false, error: "新規メンバーのPINは4桁以上にしてください。" }, 400);
+  const resetPin = body.resetPin === true;
+  if (pin && pin.length < 4) return json({ ok: false, error: "PINは4桁以上にしてください。" }, 400);
 
   if (existing) {
     if (pin) {
@@ -20,12 +21,17 @@ export async function onRequestPost({ request, env }) {
       const hash = await makeStaffPinHash(env, name, pin);
       await env.DB.prepare("UPDATE members SET pin_hash=?, active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
         .bind(hash, active, sortOrder, existing.id).run();
+    } else if (resetPin) {
+      // Empty PIN: the member chooses a new one at their next login.
+      await env.DB.prepare("UPDATE members SET pin_hash='', active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
+        .bind(active, sortOrder, existing.id).run();
     } else {
       await env.DB.prepare("UPDATE members SET active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
         .bind(active, sortOrder, existing.id).run();
     }
   } else {
-    const hash = await makeStaffPinHash(env, name, pin);
+    // Without a PIN the member chooses one at their first login.
+    const hash = pin ? await makeStaffPinHash(env, name, pin) : "";
     await env.DB.prepare("INSERT INTO members(name, pin_hash, active, sort_order) VALUES(?, ?, ?, ?)")
       .bind(name, hash, active, sortOrder).run();
   }
