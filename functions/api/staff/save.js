@@ -46,10 +46,10 @@ async function handleRequest({ request, env }) {
     }
   }
 
-  // Daily leave cap. Only new 休み/有休 days are checked; days already saved as Y/U stay as they are.
+  // Daily leave cap (休み/有休/研修). Only new days are checked; days already saved as Y/U/K stay as they are.
   const capExempt = await isCapExempt(env, member.id);
   const capFor = d => capExempt ? 0 : leaveCapFor(settings, d);
-  const capped = cleaned.filter(x => (x.code === "Y" || x.code === "U") && !["Y","U"].includes(old.get(x.date)) && capFor(x.date) > 0);
+  const capped = cleaned.filter(x => ["Y","U","K"].includes(x.code) && !["Y","U","K"].includes(old.get(x.date)) && capFor(x.date) > 0);
   if (capped.length) {
     const others = await countedLeaveByDate(env, periodStart, periodEnd, member.id);
     const full = capped.filter(x => (others[x.date] || 0) >= capFor(x.date));

@@ -14,7 +14,7 @@ async function handleRequest({ request, env }) {
   ).bind(member.id, periodStart, periodEnd).all();
 
   const counts = await env.DB.prepare(
-    "SELECT r.request_date, COUNT(DISTINCT r.member_id) AS count FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.request_date BETWEEN ? AND ? AND r.shift_code IN ('Y','U') GROUP BY r.request_date"
+    "SELECT r.request_date, COUNT(DISTINCT r.member_id) AS count FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.request_date BETWEEN ? AND ? AND r.shift_code IN ('Y','U','K') GROUP BY r.request_date"
   ).bind(periodStart, periodEnd).all();
   const leaveCounts = Object.fromEntries((counts.results || []).map(r => [r.request_date, Number(r.count)]));
   const leaveOthers = await countedLeaveByDate(env, periodStart, periodEnd, member.id);
