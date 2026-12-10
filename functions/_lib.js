@@ -142,7 +142,7 @@ export async function setSetting(env, key, value) {
 
 export async function getPublicSettings(env) {
   const result = await env.DB.prepare(
-    "SELECT key, value FROM settings WHERE key IN ('request_month','deadline','requests_open','max_y_requests','allowed_codes','announcement')"
+    "SELECT key, value FROM settings WHERE key IN ('request_month','deadline','requests_open','max_y_requests','allowed_codes','announcement','leave_cap_weekday','leave_cap_weekend')"
   ).all();
   const s = {};
   for (const row of result.results || []) s[row.key] = row.value;
@@ -153,6 +153,8 @@ export async function getPublicSettings(env) {
     deadline: s.deadline || "",
     requestsOpen: s.requests_open !== "0",
     maxYRequests: Number(s.max_y_requests || 0),
+    leaveCapWeekday: Number(s.leave_cap_weekday || 0),
+    leaveCapWeekend: Number(s.leave_cap_weekend || 0),
     allowedCodes: String(s.allowed_codes || "Y,U,F,S,K").split(",").map(x => x.trim().toUpperCase()).filter(Boolean)
   };
 }
@@ -230,3 +232,15 @@ export async function getMemberCodes(env,member){
  try{const codes=JSON.parse(raw);if(Array.isArray(codes))return codes.filter(c=>["Y","U","F","S","K"].includes(c));}catch{}
  return defaultMemberCodes(member.name);
 }
+
+// ---- Daily leave cap: at most N staff with 休み/有休 (Y/U) per day; 0 = no cap. ----
+// Staff flagged "休み上限の対象外" (member_cap_exempt:<id> = "1", e.g. 非常勤) are never limited or counted.
+// Public holidays count as weekdays.
+export function isWeekendDate(ds){const [y,m,d]=String(ds).split("-").map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return w===0||w===6;}
+export function leaveCapFor(settings,ds){const c=Math.trunc(Number(isWeekendDate(ds)?settings.leaveCapWeekend:settings.leaveCapWeekday)||0);return c>0?c:0;}
+export const COUNTED_LEAVE_SQL="FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.shift_code IN ('Y','U') AND NOT EXISTS (SELECT 1 FROM settings x WHERE x.key = 'member_cap_exempt:' || r.member_id AND x.value = '1')";
+export async function countedLeaveByDate(env,start,end,excludeMemberId){
+ const rows=await env.DB.prepare(`SELECT r.request_date AS d, COUNT(DISTINCT r.member_id) AS n ${COUNTED_LEAVE_SQL} AND r.request_date BETWEEN ? AND ? AND r.member_id <> ? GROUP BY r.request_date`).bind(start,end,excludeMemberId ?? -1).all();
+ return Object.fromEntries((rows.results||[]).map(r=>[r.d,Number(r.n)]));
+}
+export async function isCapExempt(env,memberId){return (await getSetting(env,`member_cap_exempt:${memberId}`,""))==="1";}

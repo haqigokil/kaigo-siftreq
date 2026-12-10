@@ -17,9 +17,9 @@ async function handleRequest({ request, env }) {
       ORDER BY m.sort_order ASC, m.name ASC, r.request_date ASC`
   ).bind(periodStart, periodEnd).all();
 
-  const codeRows=await env.DB.prepare("SELECT key,value FROM settings WHERE key LIKE 'member_codes:%'").all();
+  const codeRows=await env.DB.prepare("SELECT key,value FROM settings WHERE key LIKE 'member_codes:%' OR key LIKE 'member_cap_exempt:%'").all();
   const codeMap=new Map((codeRows.results||[]).map(row=>[row.key,row.value]));
-  const memberList=(members.results||[]).map(m=>{let codes=defaultMemberCodes(m.name);try{const v=JSON.parse(codeMap.get(`member_codes:${m.id}`)||"null");if(Array.isArray(v))codes=v.filter(c=>["Y","U","F","S","K"].includes(c));}catch{}return {...m,allowedCodes:codes};});
+  const memberList=(members.results||[]).map(m=>{let codes=defaultMemberCodes(m.name);try{const v=JSON.parse(codeMap.get(`member_codes:${m.id}`)||"null");if(Array.isArray(v))codes=v.filter(c=>["Y","U","F","S","K"].includes(c));}catch{}return {...m,allowedCodes:codes,capExempt:codeMap.get(`member_cap_exempt:${m.id}`)==="1"};});
   const historyRows = await env.DB.prepare(
     `SELECT id, actor, detail, created_at FROM audit_log
      WHERE action = 'staff_save' AND json_valid(detail)

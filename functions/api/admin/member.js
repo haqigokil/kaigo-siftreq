@@ -35,6 +35,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("INSERT INTO members(name, pin_hash, active, sort_order) VALUES(?, ?, ?, ?)")
       .bind(name, hash, active, sortOrder).run();
   }
+  if(typeof body.capExempt === "boolean"){const row=await env.DB.prepare("SELECT id FROM members WHERE name = ?").bind(name).first();await setSetting(env, `member_cap_exempt:${row.id}`, body.capExempt ? "1" : "0");}
   if(body.allowedCodes !== undefined){const member=await env.DB.prepare("SELECT id FROM members WHERE name = ?").bind(name).first();await setSetting(env, `member_codes:${member.id}`, JSON.stringify([...new Set(body.allowedCodes)]));}
   await audit(env, "ADMIN", "member_save", name);
   return json({ ok: true });

@@ -4,7 +4,7 @@ let savedSnapshot="", saving=false;
 let pinSetupNames=new Set();
 const labels={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};
 const snapshot=()=>JSON.stringify([...state.requests].sort());
-const state = { name:"", token:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, requests:new Map() };
+const state = { name:"", token:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, leaveOthers:{}, savedLeave:new Set(), capExempt:false, requests:new Map() };
 
 async function api(path, payload) {
   let res;
@@ -83,9 +83,10 @@ function showAdminScene(){
 function enterStaffArea(data){
   if(data.staffToken){state.token=data.staffToken;sessionStorage.setItem(STAFF_SESSION_KEY,JSON.stringify({token:data.staffToken,expiresAt:data.expiresAt}));}
   const name=data.member;
-  state.leaveCounts=data.leaveCounts||{}; state.name=name; state.settings=data.settings; state.month=data.month;
+  state.leaveCounts=data.leaveCounts||{}; state.leaveOthers=data.leaveOthers||{}; state.capExempt=Boolean(data.capExempt); state.name=name; state.settings=data.settings; state.month=data.month;
   state.allowedCodes=data.allowedCodes||["Y","U","F",...(["及川","増田"].includes(name)?["S"]:[])];
   state.requests=new Map(data.requests.map(r=>[r.request_date,r.shift_code]));
+  state.savedLeave=new Set(data.requests.filter(r=>r.shift_code==='Y'||r.shift_code==='U').map(r=>r.request_date));
   savedSnapshot=snapshot();
   $("#loginScene").classList.add("hidden");document.body.classList.remove("is-login");$("#staffPin").value=""; $("#requestArea").classList.remove("hidden"); renderAll();
 }
@@ -153,8 +154,14 @@ function renderTypes(){
     holder.appendChild(b);
   }
 }
+// Daily leave cap (休み・有休): 0 = no cap. Staff flagged 休み上限の対象外 are never limited.
+function leaveCap(ds){const [y,m,d]=ds.split('-').map(Number),w=new Date(y,m-1,d).getDay(),weekend=w===0||w===6;if(state.capExempt)return 0;const c=Number(weekend?state.settings?.leaveCapWeekend:state.settings?.leaveCapWeekday)||0;return c>0?c:0;}
+function leaveFull(ds){const cap=leaveCap(ds);return cap>0&&!state.savedLeave.has(ds)&&Number(state.leaveOthers[ds]||0)>=cap;}
+let capToastTimer=0;
+function showCapToast(text){const t=$("#capToast");t.textContent=text;t.hidden=false;clearTimeout(capToastTimer);capToastTimer=setTimeout(()=>{t.hidden=true;},3500);}
 function renderCalendar(){
  const root=$("#calendar");root.replaceChildren();const groups=new Map();
+ {const wd=Number(state.settings?.leaveCapWeekday)||0,we=Number(state.settings?.leaveCapWeekend)||0,note=$("#leaveCapNote");const parts=state.capExempt?[]:[wd>0?`平日 ${wd}人`:"",we>0?`土日 ${we}人`:""].filter(Boolean);note.classList.toggle("hidden",!parts.length);note.textContent=parts.length?`休み・有休は1日 ${parts.join("・")}まで（先着順）。「満」の日は選べません。`:"";}
  for(const ds of state.settings.requestDates){const key=ds.slice(0,7);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(ds);}
  for(const [month,dates] of groups){
   const [y,m]=month.split('-').map(Number),block=document.createElement('div');block.className='month-block';
@@ -165,11 +172,13 @@ function renderCalendar(){
   for(const ds of dates){
    const d=Number(ds.slice(8)),dow=new Date(y,m-1,d).getDay(),code=state.requests.get(ds)||'',n=Number(state.leaveCounts[ds]||0);
    const el=document.createElement('button');el.type='button';el.className=`day ${dow===0?'sun':dow===6?'sat':''} ${code?'code-'+code:''}`;el.dataset.date=ds;
-   const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n>0?n+'人':'';el.append(num,badge);
+   const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n>0?n+'人':'';
+   const cap=leaveCap(ds),full=leaveFull(ds),mine=code==='Y'||code==='U';if(cap>0){const left=Math.max(0,cap-Number(state.leaveOthers[ds]||0)-(mine?1:0));badge.textContent=full&&!mine?'満':`残${left}`;badge.classList.add(full&&!mine?'cap-full':left===0?'cap-zero':'cap-left');if(full&&!mine)el.classList.add('is-full');}
+   el.append(num,badge);
    if(code){const c=document.createElement('span');c.className='code';c.textContent=({Y:'休',U:'有',F:'日',S:'半',K:'研'})[code]||code;el.append(c);}
    const bg=['#fff','#fff7ea','#ffedcf','#ffdfae','#ffcf8b','#ffb877'][Math.min(5,Math.max(0,n))];if(!code)el.style.backgroundColor=bg;
    el.setAttribute('aria-label',`${m}月${d}日、${labels[code]||'未選択'}、保存済み休暇${n}人`);el.setAttribute('aria-pressed',String(Boolean(code)));el.disabled=!isOpen()||saving;
-   el.onclick=()=>{if(state.requests.get(ds)===state.selectedCode||(state.requests.has(ds)&&!state.allowedCodes.includes(state.requests.get(ds))))state.requests.delete(ds);else if(state.selectedCode)state.requests.set(ds,state.selectedCode);renderCalendar();renderSummary();root.querySelector(`[data-date="${ds}"]`)?.focus({preventScroll:true});};cal.append(el);
+   el.onclick=()=>{if((state.selectedCode==='Y'||state.selectedCode==='U')&&state.requests.get(ds)!==state.selectedCode&&!['Y','U'].includes(state.requests.get(ds))&&leaveFull(ds)){showCapToast(`${m}月${d}日は休み希望が上限（${leaveCap(ds)}人）に達しています。別の日を選んでください。`);return;}if(state.requests.get(ds)===state.selectedCode||(state.requests.has(ds)&&!state.allowedCodes.includes(state.requests.get(ds))))state.requests.delete(ds);else if(state.selectedCode)state.requests.set(ds,state.selectedCode);renderCalendar();renderSummary();root.querySelector(`[data-date="${ds}"]`)?.focus({preventScroll:true});};cal.append(el);
   }
   block.append(head,weekdays,cal);root.append(block);
  }
@@ -207,10 +216,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.nam
 async function save(){
   if(saving||!isOpen())return;
   saving=true; renderCalendar();renderSummary(); $("#confirmSave").disabled=true;
-  try{ const requests=[...state.requests.entries()].map(([date,code])=>({date,code})); const data=await api("/api/staff/save",{staffToken:state.token,month:state.month,requests}); savedSnapshot=snapshot(); $("#saveDialog").close(); msg($("#saveMsg"),`${data.saved}件の希望を保存しました。`,true); }
-  catch(e){$("#saveDialog").close();if(e.sessionExpired){saving=false;endStaffSession(e.message);return;}msg($("#saveMsg"),e.message)}
+  try{ const requests=[...state.requests.entries()].map(([date,code])=>({date,code})); const data=await api("/api/staff/save",{staffToken:state.token,month:state.month,requests}); savedSnapshot=snapshot(); state.savedLeave=new Set(requests.filter(r=>r.code==='Y'||r.code==='U').map(r=>r.date)); $("#saveDialog").close(); msg($("#saveMsg"),`${data.saved}件の希望を保存しました。`,true); }
+  catch(e){$("#saveDialog").close();if(e.sessionExpired){saving=false;endStaffSession(e.message);return;}msg($("#saveMsg"),e.message);if(e.data?.fullDates)showCapToast(e.message);}
   finally {saving=false;$("#confirmSave").disabled=false;renderCalendar();renderSummary();}
-  try {const fresh=await api("/api/staff/load",{staffToken:state.token,month:state.month});state.leaveCounts=fresh.leaveCounts||{};renderCalendar();} catch {}
+  try {const fresh=await api("/api/staff/load",{staffToken:state.token,month:state.month});state.leaveCounts=fresh.leaveCounts||{};state.leaveOthers=fresh.leaveOthers||{};state.savedLeave=new Set((fresh.requests||[]).filter(r=>r.shift_code==='Y'||r.shift_code==='U').map(r=>r.request_date));renderCalendar();} catch {}
 }
 function logout(){ if(saving)return; if(snapshot()!==savedSnapshot&&!confirm("未保存の変更があります。ログアウトしますか？"))return; $("#staffHelp").innerHTML=loginHelpHTML; sessionStorage.removeItem(STAFF_SESSION_KEY); state.name="";state.token="";state.requests.clear(); $("#requestArea").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.add("is-login");$("#staffPin").value=""; }
 
