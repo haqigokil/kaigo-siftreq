@@ -124,7 +124,7 @@
 /* 広い画面：左にカレンダー、右に種別と確認・保存 */
 @media (min-width:1100px){
   body.staff-page #requestArea:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:20px;align-items:start;
-    grid-template-areas:"top top" "stats stats" "closed closed" "notice notice" "step step" "cal type" "cal confirm" "cal ."}
+    grid-template-areas:"top top" "stats stats" "notice notice" "closed closed" "step step" "cal type" "cal confirm" "cal ."}
   body.staff-page #requestArea>.topbar{grid-area:top}
   body.staff-page #requestArea>.stats-row{grid-area:stats}
   body.staff-page #requestArea>#closedBanner{grid-area:closed}
