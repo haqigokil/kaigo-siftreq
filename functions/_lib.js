@@ -238,7 +238,7 @@ export async function getMemberCodes(env,member){
 // Public holidays count as weekdays.
 export function isWeekendDate(ds){const [y,m,d]=String(ds).split("-").map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return w===0||w===6;}
 export function leaveCapFor(settings,ds){const c=Math.trunc(Number(isWeekendDate(ds)?settings.leaveCapWeekend:settings.leaveCapWeekday)||0);return c>0?c:0;}
-export const COUNTED_LEAVE_SQL="FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.shift_code IN ('Y','U') AND NOT EXISTS (SELECT 1 FROM settings x WHERE x.key = 'member_cap_exempt:' || r.member_id AND x.value = '1')";
+export const COUNTED_LEAVE_SQL="FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.shift_code IN ('Y','U','K') AND NOT EXISTS (SELECT 1 FROM settings x WHERE x.key = 'member_cap_exempt:' || r.member_id AND x.value = '1')";
 export async function countedLeaveByDate(env,start,end,excludeMemberId){
  const rows=await env.DB.prepare(`SELECT r.request_date AS d, COUNT(DISTINCT r.member_id) AS n ${COUNTED_LEAVE_SQL} AND r.request_date BETWEEN ? AND ? AND r.member_id <> ? GROUP BY r.request_date`).bind(start,end,excludeMemberId ?? -1).all();
  return Object.fromEntries((rows.results||[]).map(r=>[r.d,Number(r.n)]));

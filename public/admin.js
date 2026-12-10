@@ -45,13 +45,13 @@ function renderMatrix(){
   const map=new Map(view.requests.map(r=>[`${r.name}|${r.request_date}`,r.shift_code]));let html='<thead><tr><th>名前</th>';
   for(const ds of dates){const [year,mon,d]=ds.split("-").map(Number),dow=new Date(year,mon-1,d).getDay();html+=`<th class="${weekendClass(ds)}">${m===12?mon+"/":""}${d}（${jp[dow]}）</th>`}html+='</tr></thead><tbody>';
   for(const mem of view.members.filter(x=>Number(x.active)===1)){html+=`<tr><td>${escapeHtml(mem.name)}</td>`;for(const ds of dates){const code=map.get(`${mem.name}|${ds}`)||"";html+=`<td class="${weekendClass(ds)} ${code?`cell-${code}`:""}">${escapeHtml(({S:"半",K:"研",F:"日",Y:"休",U:"有"})[code]||code)}</td>`}html+='</tr>'}html+='</tbody>';
-  // Daily leave count against the cap (休み・有休; 休み上限の対象外 staff not counted).
+  // Daily leave count against the cap (休み・有休・研修; 休み上限の対象外 staff not counted).
   const s=state.settings||{},wd=Number(s.leaveCapWeekday)||0,we=Number(s.leaveCapWeekend)||0;
   if(wd>0||we>0){const activeNames=new Set(view.members.filter(x=>Number(x.active)===1&&!x.capExempt).map(x=>x.name));
    html+='<tfoot><tr class="cap-row"><td>休み/上限</td>';
    for(const ds of dates){const [yy,mm,dd]=ds.split("-").map(Number),w=new Date(yy,mm-1,dd).getDay(),weekend=w===0||w===6,cap=weekend?we:wd;
-    const n=view.requests.filter(r=>r.request_date===ds&&(r.shift_code==="Y"||r.shift_code==="U")&&activeNames.has(r.name)).length;
-    html+=cap>0?`<td class="${weekendClass(ds)} ${n>cap?"cap-over":n===cap?"cap-full":""}" title="休み・有休 ${n}人 / 上限 ${cap}人">${n}/${cap}</td>`:`<td class="${weekendClass(ds)}">${n}</td>`;}
+    const n=view.requests.filter(r=>r.request_date===ds&&["Y","U","K"].includes(r.shift_code)&&activeNames.has(r.name)).length;
+    html+=cap>0?`<td class="${weekendClass(ds)} ${n>cap?"cap-over":n===cap?"cap-full":""}" title="休み・有休・研修 ${n}人 / 上限 ${cap}人">${n}/${cap}</td>`:`<td class="${weekendClass(ds)}">${n}</td>`;}
    html+='</tr></tfoot>';}
   table.innerHTML=html;
 }
