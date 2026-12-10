@@ -148,7 +148,7 @@ function renderTypes(){
     b.type="button";
     b.innerHTML='<span class="tic" aria-hidden="true"></span><span class="type-label"></span>'; b.querySelector('.tic').textContent=({Y:'休',U:'有',F:'日',S:'半',K:'研'})[code];
     b.querySelector(".type-label").textContent=labels[code];
-    b.setAttribute("aria-pressed",String(code===state.selectedCode));
+    b.setAttribute("aria-pressed",String(code===state.selectedCode)); b.disabled=!isOpen();
     b.setAttribute("aria-label", labels[code]);
     b.onclick=()=>{state.selectedCode=code;renderTypes();renderSummary();holder.querySelector(`[data-code="${code}"]`).focus({preventScroll:true});};
     holder.appendChild(b);
@@ -188,7 +188,7 @@ function renderSummary(){
   const totals=Object.fromEntries(Object.keys(labels).map(c=>[c,items.filter(([,v])=>v===c).length]));
   $("#typeSummary").textContent=Object.entries(totals).filter(([c])=>state.allowedCodes.includes(c)||totals[c]>0).map(([c,n])=>`${labels[c]} ${n}日`).join(" / ");
   $("#selectedLabel").textContent=`選択中：${labels[state.selectedCode]||"申請可能な種別はありません"}`;
-  $("#saveBtn").textContent=saving?"保存中…":"保存する"; $("#saveBtnDesktop").textContent=$("#saveBtn").textContent;
+  $("#saveBtn").textContent=saving?"保存中…":!isOpen()?"保存できません（受付終了）":"保存する"; $("#saveBtnDesktop").textContent=$("#saveBtn").textContent;
   $("#saveBtn").disabled=!isOpen()||saving; $("#saveBtnDesktop").disabled=$("#saveBtn").disabled; updateStaffSteps();
   $("#dirtyStatus").textContent=snapshot()!==savedSnapshot?"未保存の変更があります":"";
   list.innerHTML=""; list.className=`request-list ${items.length?"":"empty"}`;
@@ -201,13 +201,13 @@ function renderAll(){
   $("#announcementText").textContent=state.settings?.announcement||"";
   $("#announcementBox").classList.toggle("hidden",!state.settings?.announcement);
   $("#monthLabel").textContent=monthLabel(state.month); $("#deadlineLabel").textContent=state.settings?.deadline||"設定なし";renderDeadlineCountdown();
-  $("#closedBanner").classList.add("hidden"); $("#saveBtn").disabled=!isOpen(); renderTypes();renderCalendar();renderSummary();
+  const open=isOpen(); $("#closedBanner").classList.toggle("hidden",open); $("#requestArea").classList.toggle("is-closed",!open); $("#saveBtn").disabled=!open; renderTypes();renderCalendar();renderSummary();
 }
 function renderDeadlineCountdown(){
   const badge=$('#deadlineCountdown');
   if(!badge)return;
   const value=window.kaigoDeadline.countdown(state.settings?.deadline);
-  badge.classList.toggle('hidden',!value);
+  badge.classList.toggle('hidden',!value||(!isOpen()&&value.days>=0));
   badge.textContent=value?.text||'';
   if(value){badge.dataset.tone=value.tone;badge.setAttribute('aria-label',value.label);badge.title=value.label;}
 }

@@ -7,7 +7,7 @@
   <title>kaigo-siftreq | 勤務希望申請</title>
   <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css?v=20261209-kaigo-sync"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css?v=20261209-kenshu">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261210-leave-cap2"><link rel="stylesheet" href="/staff-mobile.css?v=20261209-type-stack"><link rel="stylesheet" href="/admin-polish.css?v=20261209-kpi-even"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261210-leave-cap2"><link rel="stylesheet" href="/closed-notice.css?v=20261210-closed"><link rel="stylesheet" href="/staff-mobile.css?v=20261209-type-stack"><link rel="stylesheet" href="/admin-polish.css?v=20261209-kpi-even"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -66,7 +66,7 @@
           <div class="stat"><span class="stat-label"><span class="staff-stat-frame frame-requests" aria-hidden="true"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6m-6 4h6m-6 4h4"/></svg></span>申請数</span><strong id="requestCount">0</strong></div>
         </div>
 
-        <div id="closedBanner" class="alert warning hidden">現在、希望受付は終了しています。</div>
+        <section id="closedBanner" class="closed-notice hidden" role="status" aria-live="polite"><span class="closed-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></span><div class="closed-copy"><div class="closed-title">受付終了</div><p class="closed-lead">今月の休み希望の受付は終了しました。</p><p class="closed-text">原則として変更はできません。冠婚葬祭や体調不良など、やむを得ない事情がある場合のみ管理者にご相談ください。</p></div></section>
 
         <section id="announcementBox" class="card announcement hidden"><span class="notice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h4l12-5v14L7 14H3z"/><path d="m7 14 2 6h3l-2-5M22 9v6"/></svg></span><div class="notice-copy"><div class="section-title">お知らせ</div><p id="announcementText"></p></div></section><nav class="stepper" id="staffStepper" aria-label="申請の手順"><div class="step done" id="staffStep1"><div class="step-dot">✓</div><div class="step-label">希望種別</div></div><div class="step-line full" id="staffLine1"><i></i></div><div class="step" id="staffStep2"><div class="step-dot">2</div><div class="step-label">日付を選択</div></div><div class="step-line" id="staffLine2"><i></i></div><div class="step" id="staffStep3"><div class="step-dot">3</div><div class="step-label">確認・保存</div></div></nav><section class="card" id="typeSelectionCard"><div class="section-head"><div class="section-title"><span class="no">1</span>希望種別</div></div><p class="helper">種別を選んでから、カレンダーの日付をタップしてください。もう一度タップすると取り消せます。</p><div id="typeButtons" class="type-buttons"></div><p class="selected-note" id="selectedLabel"></p></section>
 
@@ -218,7 +218,7 @@
 </section>
   <dialog id="memberDeleteDialog" aria-labelledby="memberDeleteTitle"><h2 id="memberDeleteTitle">スタッフを削除しますか？</h2><p><strong id="memberDeleteName"></strong> さんのプロフィール・PIN・すべての月の希望が完全に削除されます。この操作は元に戻せません。</p><label>確認のため、名前を入力してください<input id="memberDeleteConfirm" autocomplete="off"></label><div id="memberDeleteMsg" class="message"></div><div class="action-row"><button id="memberDeleteOk" type="button" class="btn danger" disabled>削除する</button> <button id="memberDeleteCancel" type="button" class="btn ghost">戻る</button></div></dialog>
 <dialog id="saveDialog"><h2>この内容で保存しますか？</h2><p id="confirmSummary"></p><p>選択を解除した日付は、保存済みの希望からも削除されます。</p><button id="confirmSave" class="btn primary">この内容で保存</button> <button id="cancelSave" class="btn ghost">戻る</button></dialog>
-  <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261210-leave-cap2" defer></script>
+  <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261210-closed" defer></script>
 <script src="/dashboard-data.js?v=20261209-kenshu" defer></script>
 <script src="/admin.js?v=20261210-leave-cap2" defer></script>
 <script src="/jp-picker.js" defer></script>
