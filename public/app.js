@@ -188,7 +188,7 @@ function renderSummary(){
   const totals=Object.fromEntries(Object.keys(labels).map(c=>[c,items.filter(([,v])=>v===c).length]));
   $("#typeSummary").textContent=Object.entries(totals).filter(([c])=>state.allowedCodes.includes(c)||totals[c]>0).map(([c,n])=>`${labels[c]} ${n}日`).join(" / ");
   $("#selectedLabel").textContent=`選択中：${labels[state.selectedCode]||"申請可能な種別はありません"}`;
-  $("#saveBtn").textContent=saving?"保存中…":!isOpen()?"保存できません（受付終了）":"保存する"; $("#saveBtnDesktop").textContent=$("#saveBtn").textContent;
+  $("#saveBtn").textContent=saving?"保存中…":!isOpen()?"受付終了":"保存する"; $("#saveBtnDesktop").textContent=saving?"保存中…":!isOpen()?"保存できません（受付終了）":"保存する";
   $("#saveBtn").disabled=!isOpen()||saving; $("#saveBtnDesktop").disabled=$("#saveBtn").disabled; updateStaffSteps();
   $("#dirtyStatus").textContent=snapshot()!==savedSnapshot?"未保存の変更があります":"";
   list.innerHTML=""; list.className=`request-list ${items.length?"":"empty"}`;
