@@ -22,3 +22,6 @@
 #requestArea.is-closed #typeSelectionCard{opacity:.5;filter:grayscale(.8)}
 #requestArea.is-closed #typeButtons .type-btn:disabled{cursor:not-allowed}
 #requestArea.is-closed :is(#saveBtn,#saveBtnDesktop):disabled{background:#c9c3bd!important;border-color:#c9c3bd!important;color:#fff!important;box-shadow:none!important;opacity:1}
+/* スマホ下部バー：短いラベル「🔒 受付終了」で手順表示を押し出さない */
+#requestArea.is-closed #saveBtn:disabled{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#requestArea.is-closed #saveBtn:disabled::before{content:"";width:16px;height:16px;flex:0 0 auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10.5' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10.5' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
