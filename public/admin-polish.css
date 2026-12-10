@@ -74,3 +74,8 @@
   #adminDashboard #panel-dashboard .dashboard-kpis>.dashboard-kpi:nth-child(n+3){border-top:1px solid #f1e6da}
   #panel-dashboard .dashboard-kpi strong{font-size:24px}
 }
+
+/* Stat values: one text color (same orange as the count values) */
+#adminArea>.stats-row #aMonthStat,
+#requestArea .stats-row #monthLabel,
+#requestArea .stats-row #deadlineLabel{color:#e97b2d}

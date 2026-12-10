@@ -90,15 +90,14 @@ async function loadRequestPeriod(month){
  month=month||requestView?.month||state.settings.requestMonth;
  const ticket=++requestViewLoading,select=$("#requestPeriod");
  fillRequestPeriods(month);select.disabled=true;$("#exportBtn").disabled=true;$("#panel-requests").setAttribute("aria-busy","true");
- msg($("#refreshMsg"),`${monthLabel(month)}の申請を読み込んでいます。`,true);
+ msg($("#refreshMsg"),"");
  try{
   const data=await api("/api/admin/state",{adminToken,month});
   if(ticket!==requestViewLoading)return;
   state.months=data.months;state.settings=data.settings;state.members=data.members;
   requestView={month:data.month,periodDates:data.periodDates,requests:data.requests,members:data.members};
   fillRequestPeriods(data.month);renderMatrix();
-  const time=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"}).format(new Date());
-  msg($("#refreshMsg"),`${monthLabel(data.month)}を表示中（${time} 更新・${data.requests.length}件）`,true);
+  msg($("#refreshMsg"),"");
  }catch(e){if(ticket===requestViewLoading)msg($("#refreshMsg"),`読み込めませんでした：${e.message}`);}
  finally{if(ticket===requestViewLoading){select.disabled=false;$("#exportBtn").disabled=false;$("#panel-requests").removeAttribute("aria-busy");}}
 }
@@ -130,6 +129,9 @@ $("#memberDeleteBtn").addEventListener("click",()=>{
 });
 $("#memberDeleteConfirm").addEventListener("input",()=>{const m=selectedMember();$("#memberDeleteOk").disabled=!m||$("#memberDeleteConfirm").value.trim()!==m.name;});
 $("#memberDeleteCancel").addEventListener("click",()=>$("#memberDeleteDialog").close());
+$("#memberEditResetPin").addEventListener("change",e=>{if(!e.target.checked)return;e.target.checked=false;$("#pinResetName").textContent=$("#memberEditName").value||"このスタッフ";$("#pinResetDialog").showModal();});
+$("#pinResetYes").addEventListener("click",()=>{$("#memberEditResetPin").checked=true;$("#pinResetDialog").close();});
+$("#pinResetNo").addEventListener("click",()=>$("#pinResetDialog").close());
 $("#memberDeleteOk").addEventListener("click",async()=>{
  const m=selectedMember(),btn=$("#memberDeleteOk");if(!m||btn.disabled)return;
  btn.disabled=true;btn.textContent="削除中…";

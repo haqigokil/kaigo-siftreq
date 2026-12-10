@@ -7,7 +7,7 @@
   <title>kaigo-siftreq | 勤務希望申請</title>
   <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css?v=20261209-kaigo-sync"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css?v=20261209-kenshu">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261210-leave-cap2"><link rel="stylesheet" href="/closed-notice.css?v=20261210-closed2"><link rel="stylesheet" href="/staff-mobile.css?v=20261209-type-stack"><link rel="stylesheet" href="/admin-polish.css?v=20261209-kpi-even"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261210-leave-cap2"><link rel="stylesheet" href="/closed-notice.css?v=20261210-closed2"><link rel="stylesheet" href="/staff-mobile.css?v=20261209-type-stack"><link rel="stylesheet" href="/admin-polish.css?v=20261210-stat-color"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -199,7 +199,7 @@
 </section>
 <section id="panel-requests" class="card admin-panel hidden" aria-label="申請一覧">
           <div class="section-head">
-            <div><div class="section-title">申請一覧</div><div class="helper">Schedule Maker互換CSVをそのまま出力できます。</div></div>
+            <div><div class="section-title">申請一覧</div><div class="helper">Schedule Maker用CSVを出力できます。</div></div>
             <div class="action-row"><select id="requestPeriod" class="period-select" aria-label="申請一覧の表示期間"></select><button id="exportBtn" class="btn primary">CSVダウンロード</button></div>
           </div>
           <div id="refreshMsg" class="message" role="status" aria-live="polite"></div><p class="helper">表は左右にスクロールできます。</p><div class="table-wrap" tabindex="0" role="region" aria-label="月間申請一覧"><table id="requestMatrix" class="matrix"></table></div>
@@ -217,10 +217,11 @@
   
 </section>
   <dialog id="memberDeleteDialog" aria-labelledby="memberDeleteTitle"><h2 id="memberDeleteTitle">スタッフを削除しますか？</h2><p><strong id="memberDeleteName"></strong> さんのプロフィール・PIN・すべての月の希望が完全に削除されます。この操作は元に戻せません。</p><label>確認のため、名前を入力してください<input id="memberDeleteConfirm" autocomplete="off"></label><div id="memberDeleteMsg" class="message"></div><div class="action-row"><button id="memberDeleteOk" type="button" class="btn danger" disabled>削除する</button> <button id="memberDeleteCancel" type="button" class="btn ghost">戻る</button></div></dialog>
+<dialog id="pinResetDialog" aria-labelledby="pinResetTitle"><h2 id="pinResetTitle"><span id="pinResetName"></span>さんのPINをリセットしますか？</h2><div class="action-row"><button id="pinResetYes" type="button" class="btn primary">はい</button> <button id="pinResetNo" type="button" class="btn ghost">いいえ</button></div></dialog>
 <dialog id="saveDialog"><h2>この内容で保存しますか？</h2><p id="confirmSummary"></p><p>選択を解除した日付は、保存済みの希望からも削除されます。</p><button id="confirmSave" class="btn primary">この内容で保存</button> <button id="cancelSave" class="btn ghost">戻る</button></dialog>
   <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261210-closed2" defer></script>
 <script src="/dashboard-data.js?v=20261209-kenshu" defer></script>
-<script src="/admin.js?v=20261210-leave-cap2" defer></script>
+<script src="/admin.js?v=20261210-pin-confirm" defer></script>
 <script src="/jp-picker.js" defer></script>
 </body>
 </html>
