@@ -20,6 +20,8 @@ async function handleRequest({ request, env }) {
   ).bind(hash, member.id).run();
   if (!result?.meta?.changes) return json({ ok: false, error: "PINはすでに設定されています。ログインしてください。", pinAlreadySet: true }, 409);
 
+  // The new PIN is hashed with the current name, so the pre-rename name is no longer needed.
+  await env.DB.prepare("DELETE FROM settings WHERE key = ?").bind(`member_pin_identity:${member.id}`).run();
   await audit(env, name, "pin_first_setup", "");
   return json({ ok: true });
 }
